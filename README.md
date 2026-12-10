@@ -8,6 +8,9 @@ leaves the session.
 Use it as a ready-made setup for a course or a workshop, or as a reference
 for adding a local model to your own Renku project.
 
+Renku project (also a template):
+https://renkulab.io/p/renku-team/ollama-reference-project
+
 | | |
 |---|---|
 | Python | **3.12** (pinned in `environment.yml`) |
@@ -218,6 +221,62 @@ The model does not call tools reliably. Use `qwen3:8b` or larger (see the table 
 
 **`read-only file system` when pulling.**
 You are on the shared, read-only models folder. See "Choosing where models live".
+
+## Use this project for your own course or group
+
+Copying the Renku project gives you its launchers and its link to this
+repository, but **not a working setup**. You need your own GPUs and your
+own models folder.
+
+1. **Copy the project** in Renku ("Copy project", or create from template).
+2. **Choose your resource classes.** The launchers use classes from the SDSC
+   private pool, which you probably cannot use. Edit each launcher and choose:
+   - for "Ollama + Pi (GPU)": a GPU class from your private resource pool
+     (for a course, hackathon, research group or research project), with
+     at least 12 GB of GPU memory for `qwen3:8b` with the default context;
+   - for the CPU launcher: any class with 4 GB of memory.
+
+   For a class, make sure the pool has one GPU per participant working at
+   the same time.
+3. **Create your own models folder**, for example on Polybox, with two
+   share links: one read-only (public link) and one with write access.
+   Better than a password link: share the folder with each instructor's
+   own Polybox account.
+4. **Replace the data connectors.** Remove the copied ones from your project,
+   then add two of your own with exactly these mount points:
+
+   | Connector | Mount point | Access | Visibility |
+   |---|---|---|---|
+   | your read-only link | `ollama-models` | read-only | public |
+   | your write link | `ollama-models-rw` | read/write | private |
+
+   The launchers expect these paths (`OLLAMA_MODELS=/home/renku/work/ollama-models`).
+5. **Fill the folder** from a GPU session, once, as described in
+   "Instructors: adding a model" above.
+6. **Test** before the course: launch as a participant (an account that is
+   not a project member), run `pi`, and ask it to fix a small bug.
+
+**Changing the configuration** (other models, Pi settings, extra Python
+packages) needs your own copy of this repository:
+
+1. Fork it.
+2. In the Renku project, replace the repository with your fork.
+3. Edit each launcher's environment to build from your fork, and rebuild.
+
+**Versions.** The launchers build from a release tag (for example `v1.0.0`),
+not from `main`, so a change here does not alter your sessions until you
+choose a newer tag and rebuild.
+
+**Load on shared storage.** Many sessions loading the same 5 GB model at once
+from one share has not been tested. If loading is too slow, let each
+participant pull the model into their own session:
+
+```bash
+OLLAMA_MODELS=/home/renku/work/ollama-models-local start-ollama.sh --restart qwen3:8b
+```
+
+This needs about 10 GB of session disk and a few minutes per session. For a
+whole class, set `OLLAMA_MODELS` to that path in the launcher instead.
 
 ## Licence
 
