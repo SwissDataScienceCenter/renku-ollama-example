@@ -1,0 +1,9 @@
+[_]
+schema-version = "0.2"
+
+# Install the Pi coding agent with Renku's coding-agent support.
+# Pi's Ollama configuration is in pi-config/, copied at session start
+# by init.d/20-pi-config.sh.
+[[io.buildpacks.build.env]]
+name = "BP_RENKU_AI_AGENTS"
+value = "pi@1.8.0"

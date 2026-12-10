@@ -1,0 +1,8 @@
+# Local Ollama model stores: models are large and belong on storage, not in git
+ollama-models/
+ollama-models-rw/
+ollama-models-local/
+*.log
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store

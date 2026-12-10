@@ -1,0 +1,15 @@
+# Conda environment for the Renku Ollama example.
+# Only conda-forge: Renku also removes the `defaults` channel when it builds.
+name: base
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.12
+  # Ollama server and CLI. The build string pins the CUDA 12.9 build:
+  # Renku builds images on machines without a GPU, where conda would
+  # otherwise pick the CPU-only build. This build also runs on CPU.
+  # Check in a session with: conda list ollama   (build must start with cuda_129)
+  - ollama=0.40.21=cuda_129*
+  # Optional Python client, for calling Ollama from notebooks or scripts.
+  - ollama-python=0.6.5
