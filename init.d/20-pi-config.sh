@@ -11,10 +11,15 @@
 # builder 0.12.4 that fails the build when .pi/settings.json lists no
 # "packages"; hence this script.)
 
-src="${CNB_APP_DIR:-/workspace}/pi-config"
+# The project's code in the image: /workspace/source on RenkuLab,
+# /workspace in a local `pack build`.
+src=""
+for d in "${CNB_APP_DIR:-}" /workspace/source /workspace; do
+  if [[ -n "${d}" && -d "${d}/pi-config" ]]; then src="${d}/pi-config"; break; fi
+done
 dest="${PI_CODING_AGENT_DIR:-${RENKU_MOUNT_DIR:-$HOME}/.pi/agent}"
 
-[[ -d "${src}" ]] || exit 0
+[[ -n "${src}" ]] || { echo "init.d: pi-config/ not found in the image" >&2; exit 0; }
 mkdir -p "${dest}" 2>/dev/null || { echo "init.d: cannot create ${dest}" >&2; exit 0; }
 for f in "${src}"/*.json; do
   [[ -e "${dest}/$(basename "${f}")" ]] || cp "${f}" "${dest}/"

@@ -10,6 +10,15 @@
 log="${OLLAMA_LOG:-/tmp/ollama.log}"
 url="http://${OLLAMA_HOST:-127.0.0.1:11434}"
 
+# Put scripts/ on PATH, so `start-ollama.sh` works from any folder.
+# The project's code is in /workspace/source on RenkuLab, /workspace locally.
+for d in "${CNB_APP_DIR:-}" /workspace/source /workspace; do
+  if [[ -n "${d}" && -x "${d}/scripts/start-ollama.sh" ]]; then
+    { printf 'PATH = "%s:%s"\n' "${PATH}" "${d}/scripts" >&3; } 2>/dev/null || true
+    break
+  fi
+done
+
 if ! command -v ollama >/dev/null 2>&1; then
   echo "init.d: ollama is not on PATH, not starting it" >&2
   exit 0

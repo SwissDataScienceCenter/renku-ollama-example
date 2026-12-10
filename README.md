@@ -11,7 +11,7 @@ for adding a local model to your own Renku project.
 | | |
 |---|---|
 | Python | **3.12** (pinned in `environment.yml`) |
-| Ollama | 0.40.21 from conda-forge, **CUDA 12.9 build** (also runs on CPU); `scripts/start-ollama.sh` prints the build |
+| Ollama | 0.40.21 from conda-forge, **CUDA 12.9 build** (also runs on CPU); `start-ollama.sh` prints the build |
 | Pi | 1.8.0, installed by Renku's coding-agent support (`project.toml`) |
 | Default model | `qwen3:8b` (GPU), `qwen3:0.6b` to check the setup on CPU |
 
@@ -22,7 +22,7 @@ for adding a local model to your own Renku project.
 2. **Ollama is already running.** The session starts it at start-up. To check:
 
    ```bash
-   scripts/start-ollama.sh
+   start-ollama.sh
    ```
 
    It starts the server if needed, waits until it answers, and lists the models.
@@ -38,7 +38,7 @@ for adding a local model to your own Renku project.
 If a model is missing, pull it (this needs a writable models folder, see below):
 
 ```bash
-scripts/start-ollama.sh qwen3:8b
+start-ollama.sh qwen3:8b
 ```
 
 ## What is in this project
@@ -49,9 +49,9 @@ scripts/start-ollama.sh qwen3:8b
 | `project.toml` | Asks Renku to install Pi 1.8.0 (`BP_RENKU_AI_AGENTS`) |
 | `pi-config/models.json` | Connects Pi to Ollama at `http://localhost:11434/v1` |
 | `pi-config/settings.json` | Makes Ollama and `qwen3:8b` Pi's default |
-| `init.d/10-start-ollama.sh` | Starts `ollama serve` in the background at every session start |
+| `init.d/10-start-ollama.sh` | Starts `ollama serve` in the background at every session start, and puts `scripts/` on `PATH` |
 | `init.d/20-pi-config.sh` | Copies `pi-config/` into Pi's configuration folder at session start |
-| `scripts/start-ollama.sh` | Checks, starts or restarts the server, and pulls a model |
+| `scripts/start-ollama.sh` | Checks, starts or restarts the server, and pulls a model; on `PATH` in sessions as `start-ollama.sh` |
 
 At session start, `init.d/20-pi-config.sh` copies the files of `pi-config/`
 into Pi's configuration folder, **only if they are not there yet**: changes
@@ -96,14 +96,14 @@ run every model in it, but cannot pull new ones.
 **Instructors: adding a model.** Restart the server on the writable mount and pull:
 
 ```bash
-OLLAMA_MODELS=/home/renku/work/ollama-models-rw scripts/start-ollama.sh --restart qwen3:8b
+OLLAMA_MODELS=/home/renku/work/ollama-models-rw start-ollama.sh --restart qwen3:8b
 ```
 
 If pulling directly onto Polybox is slow or fails, pull into the local folder
 and copy the result:
 
 ```bash
-OLLAMA_MODELS=/home/renku/work/ollama-models-local scripts/start-ollama.sh --restart qwen3:8b
+OLLAMA_MODELS=/home/renku/work/ollama-models-local start-ollama.sh --restart qwen3:8b
 cp -r /home/renku/work/ollama-models-local/. /home/renku/work/ollama-models-rw/
 ```
 
@@ -183,7 +183,7 @@ your Renku administrator if you do not have one.
 ## Troubleshooting
 
 **`Connection refused` or Pi says the provider is unavailable.**
-The server is not running. Run `scripts/start-ollama.sh` and read `/tmp/ollama.log`.
+The server is not running. Run `start-ollama.sh` and read `/tmp/ollama.log`.
 
 **The model is not listed in Pi's `/model`.**
 - The model must be listed in `$PI_CODING_AGENT_DIR/models.json`, with exactly the name shown by `ollama list`.
@@ -194,7 +194,7 @@ The server is not running. Run `scripts/start-ollama.sh` and read `/tmp/ollama.l
 The model does not call tools reliably. Use `qwen3:8b` or larger (see the table above).
 
 **Ollama runs on CPU on a GPU launcher.**
-1. Check which Ollama build is installed. `scripts/start-ollama.sh` prints
+1. Check which Ollama build is installed. `start-ollama.sh` prints
    it, or run:
 
    ```bash
